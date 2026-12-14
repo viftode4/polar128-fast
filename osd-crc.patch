@@ -1,10 +1,23 @@
---- /home/vlad/slime/inhabitants/ucup-decoder/home/polar128-fast/crc/upstream/osd.hh.orig	2026-12-14 12:59:59.154881840 +0000
-+++ /home/vlad/slime/inhabitants/ucup-decoder/home/polar128-fast/crc/upstream/osd.hh	2026-12-14 12:59:59.160881775 +0000
-@@ -196,6 +196,7 @@
+--- a/osd.hh
++++ b/osd.hh
+@@ -96,6 +96,7 @@
+ 	}
+ };
+ 
++inline bool (*g_osdcrc)(const int8_t*,const int16_t*)=nullptr;
+ template <int N, int K, int O>
+ class OrderedStatisticsDecoder
+ {
+@@ -191,9 +192,12 @@
+ 		for (int i = 0; i < N; ++i)
+ 			candidate[i] = codeword[i];
+ 		int best = metric(codeword, softperm);
++		if (g_osdcrc && !g_osdcrc(codeword, perm)) best = -1000000;
  		int next = -1;
  		auto update = [this, &best, &next]() {
  			int met = metric(codeword, softperm);
 +			if (met <= next) return;
- 			if (g_osdcrc && !g_osdcrc(codeword, perm)) return;
++			if (g_osdcrc && !g_osdcrc(codeword, perm)) return;
  			if (met > best) {
  				next = best;
+ 				best = met;
